@@ -1,0 +1,307 @@
+#include <iostream>
+#include <string>
+#include <cstring>
+#include <sstream>
+#include <limits>
+#include <locale.h>
+
+void addItem(std::string* inv, int size, const std::string& item) {
+    for (int i = 0; i < size; i++) {
+        if (inv[i].empty()) {
+            inv[i] = item;
+            std::cout << "Предмет '" << item << "' добавлен в слот " << i + 1 << std::endl;
+            return;
+        }
+    }
+    std::cout << "Инвентарь полон! Нельзя добавить '" << item << "'" << std::endl;
+}
+
+bool removeItem(std::string* inv, int size, const std::string& item) {
+    for (int i = 0; i < size; i++) {
+        if (inv[i] == item) {
+            inv[i].clear();
+            std::cout << "Предмет '" << item << "' удален из слота " << i + 1 << std::endl;
+            return true;
+        }
+    }
+    std::cout << "Предмет '" << item << "' не найден в инвентаре" << std::endl;
+    return false;
+}
+
+void printInventory(const std::string* inv, int size) {
+    std::cout << "\n=== ИНВЕНТАРЬ ===" << std::endl;
+    for (int i = 0; i < size; i++) {
+        std::cout << "Слот " << i + 1 << ": ";
+        if (inv[i].empty()) {
+            std::cout << "[пусто]";
+        }
+        else {
+            std::cout << inv[i];
+        }
+        std::cout << std::endl;
+    }
+    std::cout << "================\n" << std::endl;
+}
+
+void task1() {
+    std::cout << "=== ЗАДАЧА 1: Управление инвентарём персонажа ===" << std::endl;
+
+    std::string inventory[10] = { "" };
+    int choice;
+    std::string item;
+
+    do {
+        std::cout << "\n1. Добавить предмет\n2. Удалить предмет\n3. Показать инвентарь\n0. Выход\nВыберите: ";
+        std::cin >> choice;
+        std::cin.ignore();
+
+        switch (choice) {
+        case 1:
+            std::cout << "Введите название предмета: ";
+            std::getline(std::cin, item);
+            addItem(inventory, 10, item);
+            break;
+        case 2:
+            std::cout << "Введите название предмета для удаления: ";
+            std::getline(std::cin, item);
+            removeItem(inventory, 10, item);
+            break;
+        case 3:
+            printInventory(inventory, 10);
+            break;
+        }
+    } while (choice != 0);
+}
+
+bool findSubMatrix(int** main, int rows, int cols, int** sub, int sRows, int sCols) {
+    for (int i = 0; i <= rows - sRows; i++) {
+        for (int j = 0; j <= cols - sCols; j++) {
+            bool found = true;
+            for (int k = 0; k < sRows; k++) {
+                for (int l = 0; l < sCols; l++) {
+                    if (main[i + k][j + l] != sub[k][l]) {
+                        found = false;
+                        break;
+                    }
+                }
+                if (!found) break;
+            }
+            if (found) return true;
+        }
+    }
+    return false;
+}
+
+void task2() {
+    std::cout << "\n=== ЗАДАЧА 3: Работа с числовыми строками ===" << std::endl;
+
+    std::string input;
+    std::cout << "Введите числа, разделенные пробелами: ";
+    std::getline(std::cin, input);
+
+    int numbers[100];
+    int count;
+
+    parseNumbers(input, numbers, count);
+
+    if (count == 0) {
+        std::cout << "Числа не найдены!" << std::endl;
+        return;
+    }
+
+    int sum = 0, min = numbers[0], max = numbers[0];
+
+    for (int i = 0; i < count; i++) {
+        sum += numbers[i];
+        if (numbers[i] < min) min = numbers[i];
+        if (numbers[i] > max) max = numbers[i];
+    }
+
+    std::cout << "\nРезультаты:" << std::endl;
+    std::cout << "Количество чисел: " << count << std::endl;
+    std::cout << "Сумма: " << sum << std::endl;
+    std::cout << "Минимальное: " << min << std::endl;
+    std::cout << "Максимальное: " << max << std::endl;
+    std::cout << "Среднее: " << (double)sum / count << std::endl;
+}
+
+int* createFibonacci(int n, int& size) {
+    if (n <= 0) {
+        size = 0;
+        return nullptr;
+    }
+
+    int* fib = new int[n];
+    size = n;
+
+    if (n >= 1) fib[0] = 0;
+    if (n >= 2) fib[1] = 1;
+
+    for (int i = 2; i < n; i++) {
+        fib[i] = fib[i - 1] + fib[i - 2];
+    }
+
+    return fib;
+}
+
+void task3() {
+    std::cout << "\n=== ЗАДАЧА 4: Числа Фибоначчи ===" << std::endl;
+
+    int n;
+    std::cout << "Введите количество чисел Фибоначчи: ";
+    std::cin >> n;
+
+    int size;
+    int* fibonacci = createFibonacci(n, size);
+
+    if (fibonacci == nullptr) {
+        std::cout << "Некорректный размер!" << std::endl;
+        return;
+    }
+
+    std::cout << "Первые " << size << " чисел Фибоначчи:" << std::endl;
+    for (int i = 0; i < size; i++) {
+        std::cout << fibonacci[i] << " ";
+    }
+    std::cout << std::endl;
+
+    delete[] fibonacci;
+}
+
+char** addTask(char** tasks, int& count, const char* newTask) {
+    char** newTasks = new char* [count + 1];
+
+    for (int i = 0; i < count; i++) {
+        newTasks[i] = new char[strlen(tasks[i]) + 1];
+        strcpy_s(newTasks[i], strlen(tasks[i]) + 1, tasks[i]);
+    }
+
+    newTasks[count] = new char[strlen(newTask) + 1];
+    strcpy_s(newTasks[count], strlen(newTask) + 1, newTask);
+    count++;
+
+    if (tasks != nullptr) {
+        for (int i = 0; i < count - 1; i++) {
+            delete[] tasks[i];
+        }
+        delete[] tasks;
+    }
+
+    return newTasks;
+}
+
+char** removeTask(char** tasks, int& count, int index) {
+    if (index < 0 || index >= count) {
+        std::cout << "Неверный индекс!" << std::endl;
+        return tasks;
+    }
+
+    char** newTasks = nullptr;
+    if (count > 1) {
+        newTasks = new char* [count - 1];
+    }
+
+    for (int i = 0; i < index; i++) {
+        newTasks[i] = new char[strlen(tasks[i]) + 1];
+        strcpy_s(newTasks[i], strlen(tasks[i]) + 1, tasks[i]);
+    }
+
+    for (int i = index + 1; i < count; i++) {
+        newTasks[i - 1] = new char[strlen(tasks[i]) + 1];
+        strcpy_s(newTasks[i - 1], strlen(tasks[i]) + 1, tasks[i]);
+    }
+
+    for (int i = 0; i < count; i++) {
+        delete[] tasks[i];
+    }
+    delete[] tasks;
+
+    count--;
+    return newTasks;
+}
+
+void printTasks(char** tasks, int count) {
+    std::cout << "\n=== СПИСОК ЗАДАЧ ===" << std::endl;
+    if (count == 0) {
+        std::cout << "Список пуст" << std::endl;
+        return;
+    }
+
+    for (int i = 0; i < count; i++) {
+        std::cout << i + 1 << ". " << tasks[i] << std::endl;
+    }
+    std::cout << "===================" << std::endl;
+}
+
+void task4() {
+    std::cout << "\n=== ЗАДАЧА 5: Список задач ===" << std::endl;
+
+    char** tasks = nullptr;
+    int count = 0;
+    int choice;
+    char task[100];
+    int index;
+
+    do {
+        std::cout << "\n1. Добавить задачу\n2. Удалить задачу\n3. Показать задачи\n0. Выход\nВыберите: ";
+        std::cin >> choice;
+        std::cin.ignore();
+
+        switch (choice) {
+        case 1:
+            std::cout << "Введите задачу: ";
+            std::cin.getline(task, 100);
+            tasks = addTask(tasks, count, task);
+            std::cout << "Задача добавлена!" << std::endl;
+            break;
+        case 2:
+            if (count > 0) {
+                std::cout << "Введите номер задачи для удаления: ";
+                std::cin >> index;
+                tasks = removeTask(tasks, count, index - 1);
+            }
+            else {
+                std::cout << "Список задач пуст!" << std::endl;
+            }
+            break;
+        case 3:
+            printTasks(tasks, count);
+            break;
+        }
+    } while (choice != 0);
+
+    if (tasks != nullptr) {
+        for (int i = 0; i < count; i++) {
+            delete[] tasks[i];
+        }
+        delete[] tasks;
+    }
+}
+
+int main() {
+    setlocale(LC_ALL, "Russian");
+
+    int choice;
+
+    do {
+        std::cout << "\n=== ВЫБЕРИТЕ ЗАДАЧУ ===" << std::endl;
+        std::cout << "1. Управление инвентарём персонажа" << std::endl;
+        std::cout << "2. Работа с числовыми строками" << std::endl;
+        std::cout << "3. Числа Фибоначчи" << std::endl;
+        std::cout << "4. Список задач" << std::endl;
+        std::cout << "0. Выход" << std::endl;
+        std::cout << "Выберите: ";
+        std::cin >> choice;
+        std::cin.ignore();
+
+        switch (choice) {
+        case 1: task1(); break;
+        case 2: task2(); break;
+        case 3: task3(); break;
+        case 4: task4(); break;
+        }
+    } while (choice != 0);
+
+    std::cout << "Программа завершена." << std::endl;
+    return 0;
+}
